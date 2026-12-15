@@ -36,12 +36,12 @@ export function Welcome() {
 
   return (
     <>
-      <div className="marquee overflow-hidden border-y border-taupe/40 bg-charcoal text-cream">
+      <div className="marquee overflow-hidden border-y border-taupe/40 bg-pale-gold text-charcoal">
         <div className="marquee-track py-4">
           {line.map((item, index) => (
             <span key={`${item}-${index}`} className="flex items-center">
               <span className="px-6 font-display text-2xl italic">{item}</span>
-              <span className="text-pale-gold" aria-hidden>
+              <span className="text-charcoal/60" aria-hidden>
                 ✦
               </span>
             </span>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { GinkgoMotif } from "@/components/BrandMark";
 import { Reveal } from "@/components/Reveal";
+import { ReferralForm } from "@/components/ReferralForm";
 import { email, gmail, linkedIn, partners, phone, phoneHref, referralForm } from "@/lib/content";
 
 const partnerDetails: Record<string, string> = {
@@ -43,12 +44,13 @@ export function Networks() {
   const [copiedForm, setCopiedForm] = useState(false);
 
   async function copyReferralLink() {
+    const referralUrl = new URL(referralForm, window.location.origin).toString();
     try {
-      await navigator.clipboard.writeText(referralForm);
+      await navigator.clipboard.writeText(referralUrl);
       setCopiedForm(true);
       window.setTimeout(() => setCopiedForm(false), 1800);
     } catch {
-      window.open(referralForm, "_blank", "noopener,noreferrer");
+      window.open(referralUrl, "_blank", "noopener,noreferrer");
     }
   }
 
@@ -76,12 +78,10 @@ export function Networks() {
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a
-                  href={referralForm}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#referral-form"
                   className="rounded-full bg-slate px-6 py-3.5 text-[0.72rem] uppercase tracking-[0.18em] text-cream transition-colors hover:bg-charcoal"
                 >
-                  Open referral form ↗
+                  Complete referral form ↓
                 </a>
                 <button
                   type="button"
@@ -229,12 +229,10 @@ export function Networks() {
 
                 <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
                   <a
-                    href={referralForm}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href="#referral-form"
                     className="rounded-full bg-slate px-7 py-3.5 text-xs font-medium uppercase tracking-[0.2em] text-cream transition-colors hover:bg-charcoal"
                   >
-                    Open referral form ↗
+                    Complete referral form ↓
                   </a>
                   <Link
                     href="/contact"
@@ -248,6 +246,7 @@ export function Networks() {
           </Reveal>
         </div>
       </section>
+      <ReferralForm />
     </>
   );
 }
