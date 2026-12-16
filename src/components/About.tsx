@@ -3,6 +3,7 @@ import Link from "next/link";
 import { AboutLenses, PracticeStage } from "@/components/AboutInteractive";
 import { GinkgoMotif } from "@/components/BrandMark";
 import { Reveal } from "@/components/Reveal";
+import { WorkInPractice } from "@/components/WorkInPractice";
 
 export function About() {
   return (
@@ -169,94 +170,8 @@ export function About() {
         </div>
       </section>
 
-      {/* 3. Full Older-Site Story */}
-      <section className="border-y border-taupe/40 bg-canvas py-20 md:py-28">
-        <div className="mx-auto max-w-5xl px-5 md:px-8">
-          <Reveal>
-            <p className="text-[0.68rem] uppercase tracking-[0.28em] text-slate">
-              The work, in practice
-            </p>
-            <h2 className="mt-3 font-display text-4xl italic text-charcoal sm:text-5xl">
-              Experience translated into systems that endure.
-            </h2>
-          </Reveal>
-
-          <Reveal delay={80} className="mt-10 space-y-6 text-base leading-8 text-charcoal/80">
-            <p>
-              Over the years, my work has engaged me in both routine and emergency operations,
-              taking me into environments with various demands; progressing humanitarian emergencies,
-              fast paced logistical demands, poor infrastructure, limited financial capacity and the
-              responsibility is significant. I have seen how the strength, flexibility, adaptability
-              and easy use of an organization&apos;s systems directly shapes its impact.
-            </p>
-            <p>These experiences have shaped how I approach my work today.</p>
-            <p>
-              Financial systems is a leadership tool for among others, amplifying the core project
-              value. One that brings clarity in uncertainty, strengthens accountability, and enables
-              organizations to make decisions that are both responsible and sustainable. In complex
-              environments, where resources must stretch further and expectations remain high,
-              financial leadership becomes a stabilizing force.
-            </p>
-            <p>
-              <strong>
-                My work sits at the intersection of finance, governance, risk, and partnerships. I
-                support organizations in building systems that are not only compliant, but
-                functional. Systems that connect funding to outcomes. Systems that allow teams to
-                operate with confidence. Systems that do not rely on individuals to hold them
-                together, but are structured to endure.
-              </strong>
-            </p>
-            <p>
-              A significant part of my experience has been in setting up and strengthening operations
-              in high-pressure contexts. These moments have reinforced a critical lesson. Speed is
-              often prioritized, but structure determines sustainability. The organizations that
-              succeed over time are those that embed clarity, accountability, and risk awareness
-              from the very beginning.
-            </p>
-            <p>
-              <em>
-                <strong>
-                  I have worked across diverse contexts and geographies, supporting organizations
-                  through the full program lifecycle. From proposal development and operational
-                  start-up, to financial oversight, risk management, consortium coordination, and
-                  audit readiness.
-                </strong>
-              </em>{" "}
-              This breadth of experience has given me a holistic perspective, allowing me to see not
-              only individual functions, but how they connect to shape overall performance.
-            </p>
-            <p>
-              At the core of my work is a commitment to strengthening systems in a way that enables
-              both people and organizations to thrive. I believe that strong systems do not limit
-              teams. They empower them. They create the structure needed for better decision-making,
-              clearer accountability, and more meaningful impact.
-            </p>
-            <p>
-              This is guided by a principle that continues to shape my approach. Pay It Forward.
-            </p>
-            <p>
-              Experience becomes valuable when it is translated into systems, structures, and
-              knowledge that outlast individual roles. Whether through advisory work, capacity
-              building, or collaboration, my focus is on contributing to organizations in a way that
-              leaves them stronger, more resilient, and better prepared for the future.
-            </p>
-            <p>
-              Today, I work with organizations and leadership teams seeking to strengthen financial
-              stewardship, build effective governance structures, manage risk intelligently, and
-              navigate complex funding and partnership environments.
-            </p>
-            <p>
-              The work is often complex. The environments are often demanding.
-              <br />
-              But the objective remains clear.
-            </p>
-            <p className="font-display text-2xl italic text-charcoal">
-              To build systems that sustain impact, protect trust, and enable organizations to
-              deliver with clarity, confidence, and accountability.
-            </p>
-          </Reveal>
-        </div>
-      </section>
+      {/* 3. Interactive Multi-Surface Editorial Narrative */}
+      <WorkInPractice />
 
       {/* 4. Next-Step Feature Banner Card (Slate #3c4442 from brand palette) */}
       <section className="border-t border-taupe/35 bg-canvas py-14 md:py-20">
