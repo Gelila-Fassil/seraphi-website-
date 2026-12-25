@@ -126,7 +126,7 @@ export function Associations() {
     <section
       id="associations"
       aria-labelledby="associations-heading"
-      className="border-t border-taupe/40 bg-cream/40 py-16 md:py-20"
+      className="border-t border-taupe/40 bg-sage/45 py-16 md:py-20"
     >
       <div className="mx-auto max-w-6xl px-5 md:px-8">
         <div className="text-center">

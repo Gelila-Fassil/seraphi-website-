@@ -26,8 +26,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [projectsOpen, setProjectsOpen] = useState(false);
   const [progress, setProgress] = useState(0);
-
-  const [overHero, setOverHero] = useState(false);
+  const [overHero, setOverHero] = useState(true);
 
   useEffect(() => {
     const onScroll = () => {
@@ -59,17 +58,15 @@ export function SiteHeader() {
     };
   }, [open]);
 
-  const lightChrome = pathname === "/" && overHero && !open;
-  const solidHeader = (scrolled && !lightChrome) || open || pathname !== "/";
+  const lightChrome = false;
+  const solidHeader = (scrolled && !overHero) || open || pathname !== "/";
 
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
         solidHeader
           ? "border-b border-taupe/40 bg-canvas/95 backdrop-blur-md"
-          : lightChrome
-            ? "bg-gradient-to-b from-[#051d15]/65 to-transparent"
-            : "bg-transparent"
+          : "bg-transparent"
       }`}
     >
       <div

@@ -65,12 +65,12 @@ export function BackgroundCubesGrid({ className = "" }: { className?: string }) 
       targetCtx.closePath();
 
       if (t > 0) {
-        const rT = (250 + (240 - 250) * t) | 0;
-        const gT = (248 + (231 - 248) * t) | 0;
-        const bT = (245 + (215 - 245) * t) | 0;
+        const rT = (243 + (240 - 243) * t) | 0;
+        const gT = (238 + (231 - 238) * t) | 0;
+        const bT = (228 + (215 - 228) * t) | 0;
         targetCtx.fillStyle = `rgb(${rT},${gT},${bT})`;
       } else {
-        targetCtx.fillStyle = "#faf8f5";
+        targetCtx.fillStyle = "#F3EEE4";
       }
       targetCtx.fill();
       targetCtx.strokeStyle =

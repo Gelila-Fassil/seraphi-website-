@@ -177,12 +177,12 @@ export function Projects({ initialCountry = "kenya" }: { initialCountry?: Projec
       {/* 2. Interactive Country Case Dossier */}
       <section
         id="case-explorer"
-        className="scroll-mt-24 border-b border-taupe/40 bg-cream/35 py-16 md:py-24"
+        className="scroll-mt-24 border-b border-taupe/40 bg-blush/25 py-16 md:py-24"
       >
         <div className="mx-auto max-w-6xl px-5 md:px-8">
           <div className="flex flex-wrap items-end justify-between gap-6 pb-8">
             <div>
-              <p className="text-[0.68rem] uppercase tracking-[0.28em] text-taupe">
+              <p className="text-[0.68rem] uppercase tracking-[0.28em] text-slate">
                 Selected Work
               </p>
               <h2 className="mt-2 font-display text-4xl italic text-charcoal sm:text-5xl">

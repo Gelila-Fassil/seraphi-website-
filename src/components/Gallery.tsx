@@ -218,7 +218,7 @@ export function Gallery() {
       </section>
 
       {/* 2. Dark Slate Archival Contact Sheet Strip (Separated Clearly from Footer) */}
-      <section className="bg-canvas pb-20 pt-14 sm:pb-28 sm:pt-16">
+      <section className="bg-sage/35 pb-20 pt-14 sm:pb-28 sm:pt-16">
         <div className="mx-auto max-w-6xl px-5 md:px-8">
           <div className="rounded-3xl border border-charcoal/15 bg-slate px-6 py-10 text-cream shadow-[0_24px_60px_rgba(38,42,40,0.12)] sm:px-8 sm:py-12">
             <div className="flex flex-wrap items-end justify-between gap-4 border-b border-cream/15 pb-5">

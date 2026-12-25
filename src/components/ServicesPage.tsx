@@ -284,13 +284,13 @@ export function ServicesPage() {
       {/* 2. Executive 6-Practice Advisory Grid */}
       <section
         id="practices-explorer"
-        className="bg-canvas py-16 md:py-24"
+        className="bg-sage/35 py-16 md:py-24"
       >
         <div className="mx-auto max-w-6xl px-5 md:px-8">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4 pb-10">
               <div>
-                <p className="text-[0.68rem] uppercase tracking-[0.28em] text-taupe">
+                <p className="text-[0.68rem] uppercase tracking-[0.28em] text-slate">
                   Core Practices
                 </p>
                 <h2 className="mt-3 font-display text-4xl italic text-charcoal sm:text-5xl">

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 const FALLBACK_FRAME_WIDTH = 800;
 const FALLBACK_FRAME_HEIGHT = 450;
-const HERO_BG = "#072718";
+const HERO_BG = "#c2ad9a";
 
 interface StoryStage {
   id: string;
@@ -81,6 +81,7 @@ function isImageReady(img: HTMLImageElement | undefined): img is HTMLImageElemen
 
 interface OffscreenCanvasPair {
   sample: HTMLCanvasElement;
+  topStrip: HTMLCanvasElement;
   feather: HTMLCanvasElement;
 }
 
@@ -90,6 +91,7 @@ function drawCoverFrame(
   vw: number,
   vh: number,
   dpr: number,
+  progress: number,
   offscreen: OffscreenCanvasPair
 ) {
   const iw = img.naturalWidth || FALLBACK_FRAME_WIDTH;
@@ -98,12 +100,63 @@ function drawCoverFrame(
 
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const aspect = vw / vh;
+  const clamped = Math.min(1, Math.max(0, progress));
+  const eased = 1 - Math.pow(1 - clamped, 1.35);
+
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
 
-  // Desktop landscape: sample the image's own clean emerald wall smoothly across the canvas,
-  // then composite Seraphia on the right (~68% center, 86% height) with soft invisible outer feathering.
+  // Helper to paint seamless upper studio wall above `dy` using the image's own top wall pixels
+  // (skipping center hair columns) so `dy > 0` never shows a horizontal seam or hair halo.
+  const paintTopStudioExtension = (dx: number, dy: number, drawW: number) => {
+    if (dy <= 0) return;
+    const { topStrip } = offscreen;
+    if (topStrip.width !== 16 || topStrip.height !== 1) {
+      topStrip.width = 16;
+      topStrip.height = 1;
+    }
+    const tctx = topStrip.getContext("2d");
+    if (tctx) {
+      tctx.imageSmoothingEnabled = true;
+      tctx.imageSmoothingQuality = "high";
+      tctx.clearRect(0, 0, 16, 1);
+      const leftWallW = Math.max(1, Math.floor(iw * 0.42));
+      const rightWallStart = Math.min(iw - 1, Math.floor(iw * 0.58));
+      const rightWallW = Math.max(1, iw - rightWallStart);
+      tctx.drawImage(img, 0, 0, leftWallW, 3, 0, 0, 8, 1);
+      tctx.drawImage(img, rightWallStart, 0, rightWallW, 3, 8, 0, 8, 1);
+
+      if (dx > 0) {
+        ctx.drawImage(topStrip, 0, 0, 1, 1, 0, 0, dx + 2, dy + 2);
+      }
+      ctx.drawImage(topStrip, 0, 0, 16, 1, dx, 0, drawW, dy + 2);
+      if (dx + drawW < vw) {
+        ctx.drawImage(
+          topStrip,
+          15,
+          0,
+          1,
+          1,
+          dx + drawW - 2,
+          0,
+          vw - (dx + drawW) + 2,
+          dy + 2
+        );
+      }
+    }
+  };
+
+  // Desktop landscape: start further back (0.78x) and glide smoothly closer (0.92x) on scroll.
   if (vw >= 1024 && aspect >= 1.25) {
+    const drawH = Math.round(vh * (0.78 + 0.14 * eased));
+    const drawW = Math.round(drawH * (iw / ih));
+    const dy = vh - drawH;
+    const desiredCenter = Math.round(vw * 0.68);
+    const dx = Math.min(
+      Math.round(desiredCenter - drawW * 0.515),
+      Math.round(vw - drawW * 0.82)
+    );
+
     const { sample, feather } = offscreen;
     if (sample.width !== 12 || sample.height !== 12) {
       sample.width = 12;
@@ -114,24 +167,15 @@ function drawCoverFrame(
       sctx.imageSmoothingEnabled = true;
       sctx.imageSmoothingQuality = "high";
       sctx.clearRect(0, 0, 12, 12);
-      // Sample only the clean studio emerald left & right margins (excluding Seraphia) for a seamless natural wall
       const marginW = Math.min(140, Math.floor(iw * 0.2));
       sctx.drawImage(img, 0, 0, marginW, ih, 0, 0, 7, 12);
       sctx.drawImage(img, iw - marginW, 0, marginW, ih, 7, 0, 5, 12);
-      ctx.drawImage(sample, 0, 0, vw, vh);
+      ctx.drawImage(sample, 0, 0, 12, 12, 0, dy, vw, drawH);
+      paintTopStudioExtension(dx, dy, drawW);
     } else {
       ctx.fillStyle = HERO_BG;
       ctx.fillRect(0, 0, vw, vh);
     }
-
-    const drawH = Math.round(vh * 0.86);
-    const drawW = Math.round(drawH * (iw / ih));
-    const dy = vh - drawH;
-    const desiredCenter = Math.round(vw * 0.68);
-    const dx = Math.min(
-      Math.round(desiredCenter - drawW * 0.515),
-      Math.round(vw - drawW * 0.82)
-    );
 
     const fw = Math.max(1, Math.round(drawW * dpr));
     const fh = Math.max(1, Math.round(drawH * dpr));
@@ -148,7 +192,7 @@ function drawCoverFrame(
       fctx.imageSmoothingQuality = "high";
       fctx.drawImage(img, 0, 0, drawW, drawH);
 
-      // Softly feather only the empty outer emerald margins so the portrait melts seamlessly into the wall.
+      // Feather only left/right outer studio margins so her head & hair remain 100% sharp.
       fctx.globalCompositeOperation = "destination-in";
 
       const hMask = fctx.createLinearGradient(0, 0, drawW, 0);
@@ -159,13 +203,6 @@ function drawCoverFrame(
       fctx.fillStyle = hMask;
       fctx.fillRect(0, 0, drawW, drawH);
 
-      const vMask = fctx.createLinearGradient(0, 0, 0, drawH);
-      vMask.addColorStop(0, "rgba(0,0,0,0)");
-      vMask.addColorStop(0.045, "rgba(0,0,0,1)");
-      vMask.addColorStop(1, "rgba(0,0,0,1)");
-      fctx.fillStyle = vMask;
-      fctx.fillRect(0, 0, drawW, drawH);
-
       ctx.drawImage(feather, 0, 0, fw, fh, dx, dy, drawW, drawH);
     } else {
       ctx.drawImage(img, dx, dy, drawW, drawH);
@@ -173,17 +210,18 @@ function drawCoverFrame(
     return;
   }
 
-  // Portrait tablet & mobile: centered safe cover framing
+  // Portrait tablet & mobile: start further back (0.84x) and smoothly approach (0.95x).
   ctx.fillStyle = HERO_BG;
   ctx.fillRect(0, 0, vw, vh);
-  const scale = Math.max(vw / iw, vh / ih);
-  const drawW = iw * scale;
-  const drawH = ih * scale;
-  const anchorX = vw < 1024 && aspect < 1.1 ? 0.515 : 0.25;
-  const anchorY = vw < 1024 && aspect < 1.1 ? 0 : 0.02;
-
+  const drawH = Math.max(
+    Math.round(vh * (0.84 + 0.11 * eased)),
+    Math.round(vw * (ih / iw))
+  );
+  const drawW = Math.round(drawH * (iw / ih));
+  const anchorX = vw < 1024 && aspect < 1.1 ? 0.505 : 0.25;
   const dx = Math.round((vw - drawW) * anchorX);
-  const dy = Math.round((vh - drawH) * anchorY);
+  const dy = vh - drawH;
+  paintTopStudioExtension(dx, dy, drawW);
   ctx.drawImage(img, dx, dy, drawW, drawH);
 }
 
@@ -194,7 +232,9 @@ export function Hero({ frames }: { frames: string[] }) {
 
   const imageMapRef = useRef<Map<string, HTMLImageElement>>(new Map());
   const targetIndexRef = useRef(0);
+  const targetProgressRef = useRef(0);
   const renderedIndexRef = useRef(-1);
+  const renderedProgressRef = useRef(-1);
   const stageIndexRef = useRef(0);
   const rafIdRef = useRef<number | null>(null);
   const reducedMotionRef = useRef(false);
@@ -247,6 +287,7 @@ export function Hero({ frames }: { frames: string[] }) {
       if (width <= 0 || height <= 0) return;
 
       const target = reducedMotionRef.current ? 0 : targetIndexRef.current;
+      const progress = reducedMotionRef.current ? 0 : targetProgressRef.current;
       const bestIndex = findBestLoadedIndex(target);
       if (bestIndex === -1) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -254,7 +295,13 @@ export function Hero({ frames }: { frames: string[] }) {
         ctx.fillRect(0, 0, width, height);
         return;
       }
-      if (!forceRedraw && bestIndex === renderedIndexRef.current) return;
+      if (
+        !forceRedraw &&
+        bestIndex === renderedIndexRef.current &&
+        Math.abs(progress - renderedProgressRef.current) < 0.0005
+      ) {
+        return;
+      }
 
       const img = imageMap.get(frames[bestIndex]);
       if (!isImageReady(img)) return;
@@ -262,11 +309,13 @@ export function Hero({ frames }: { frames: string[] }) {
       if (!offscreenRef.current) {
         offscreenRef.current = {
           sample: document.createElement("canvas"),
+          topStrip: document.createElement("canvas"),
           feather: document.createElement("canvas"),
         };
       }
-      drawCoverFrame(ctx, img, width, height, dpr, offscreenRef.current);
+      drawCoverFrame(ctx, img, width, height, dpr, progress, offscreenRef.current);
       renderedIndexRef.current = bestIndex;
+      renderedProgressRef.current = progress;
     };
 
     const scheduleDraw = (forceRedraw = false) => {
@@ -306,6 +355,7 @@ export function Hero({ frames }: { frames: string[] }) {
 
       if (reducedMotionRef.current) {
         targetIndexRef.current = 0;
+        targetProgressRef.current = 0;
         if (stageIndexRef.current !== 0) {
           stageIndexRef.current = 0;
           setStageIndex(0);
@@ -321,6 +371,7 @@ export function Hero({ frames }: { frames: string[] }) {
       const totalScrollable = rect.height - window.innerHeight;
       const rawProgress = totalScrollable > 0 ? -rect.top / totalScrollable : 0;
       const progress = Math.min(1, Math.max(0, rawProgress));
+      targetProgressRef.current = progress;
 
       const nextFrame = Math.min(
         totalFrames - 1,
@@ -411,7 +462,8 @@ export function Hero({ frames }: { frames: string[] }) {
             resolve();
           };
 
-          img.src = attempt === 0 ? url : `${url}?retry=${attempt}`;
+          const sep = url.includes("?") ? "&" : "?";
+          img.src = attempt === 0 ? url : `${url}${sep}retry=${attempt}`;
 
           if (isImageReady(img)) {
             handleSuccess();
@@ -484,12 +536,12 @@ export function Hero({ frames }: { frames: string[] }) {
       id="top"
       data-hero-track
       ref={trackRef}
-      className="relative h-[300vh] w-full bg-[#072718] motion-reduce:h-svh"
+      className="relative h-[300vh] w-full bg-[#c2ad9a] motion-reduce:h-svh"
     >
       <div className="sticky top-0 h-screen h-svh w-full overflow-hidden">
         <div
           ref={stageRef}
-          className="relative h-full w-full overflow-hidden bg-[#072718]"
+          className="relative h-full w-full overflow-hidden bg-[#c2ad9a]"
         >
           {/* Full-screen Canvas Animation Layer (full native DPR resolution) */}
           <canvas
@@ -502,10 +554,10 @@ export function Hero({ frames }: { frames: string[] }) {
           {/* Mobile/Portrait Tablet Bottom Contrast Scrim Only (desktop remains pure & seamless) */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[52%] bg-gradient-to-t from-[#051d14]/92 via-[#051d14]/52 to-transparent lg:hidden"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-[54%] bg-gradient-to-t from-[#c8b4a1]/95 via-[#c8b4a1]/75 to-transparent lg:hidden"
           />
 
-          {/* Fixed-Position Editorial Story Overlay (shifted slightly right toward Seraphia) */}
+          {/* Fixed-Position Editorial Story Overlay (dark brand colors over warm studio stage) */}
           <div className="pointer-events-none absolute bottom-10 left-[6%] right-[6%] z-[2] max-w-lg lg:bottom-auto lg:left-[11%] lg:right-auto lg:top-1/2 lg:max-w-[27.5rem] lg:-translate-y-1/2">
             <AnimatePresence mode="wait">
               <motion.div
@@ -526,29 +578,29 @@ export function Hero({ frames }: { frames: string[] }) {
               >
                 <div className="flex h-6 items-center gap-3">
                   {activeStage.label ? (
-                    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.38em] text-taupe">
+                    <p className="text-[0.7rem] font-semibold uppercase tracking-[0.38em] text-slate">
                       {activeStage.label}
                     </p>
                   ) : (
-                    <span className="h-px w-10 bg-taupe/75" aria-hidden />
+                    <span className="h-px w-10 bg-charcoal/50" aria-hidden />
                   )}
                 </div>
 
                 <span
                   aria-hidden
-                  className="mt-2 block select-none font-sans text-[2.2rem] font-extrabold uppercase leading-none tracking-tight text-transparent [-webkit-text-stroke:1.3px_rgba(240,231,215,0.42)] sm:text-[2.75rem] lg:text-[3.2rem]"
+                  className="mt-2 block select-none font-sans text-[2.2rem] font-extrabold uppercase leading-none tracking-tight text-transparent [-webkit-text-stroke:1.3px_rgba(50,50,50,0.22)] sm:text-[2.75rem] lg:text-[3.2rem]"
                 >
                   {activeStage.ghostWord}
                 </span>
 
-                <h1 className="mt-1 font-display text-[2.35rem] leading-[1.08] font-normal tracking-tight text-cream sm:text-[3.1rem] lg:text-[3.75rem]">
+                <h1 className="mt-1 font-display text-[2.35rem] leading-[1.08] font-normal tracking-tight text-charcoal sm:text-[3.1rem] lg:text-[3.75rem]">
                   {activeStage.headingLead}{" "}
-                  <span className="inline-block border-b-[3px] border-taupe pb-1 italic text-pale-gold">
+                  <span className="inline-block border-b-[3px] border-charcoal pb-1 italic text-slate">
                     {activeStage.headingAccent}
                   </span>
                 </h1>
 
-                <p className="mt-6 max-w-md text-[0.96rem] leading-7 text-cream/85 sm:text-[1.04rem] sm:leading-8">
+                <p className="mt-6 max-w-md text-[0.96rem] font-bold leading-7 text-charcoal sm:text-[1.04rem] sm:leading-8">
                   {activeStage.description}
                 </p>
               </motion.div>
@@ -557,13 +609,13 @@ export function Hero({ frames }: { frames: string[] }) {
             <div className="pointer-events-auto mt-7 flex flex-wrap items-center gap-3">
               <a
                 href="#welcome"
-                className="rounded-full bg-taupe px-6 py-2.5 text-xs font-semibold tracking-wide text-charcoal transition-colors hover:bg-cream"
+                className="rounded-full bg-charcoal px-6 py-2.5 text-xs font-semibold tracking-wide text-cream transition-colors hover:bg-slate"
               >
                 Explore My Work
               </a>
               <Link
                 href="/contact"
-                className="rounded-full border border-cream/35 px-6 py-2.5 text-xs font-medium tracking-wide text-cream transition-colors hover:border-cream hover:bg-cream/10"
+                className="rounded-full border border-charcoal/45 bg-canvas/55 px-6 py-2.5 text-xs font-medium tracking-wide text-charcoal backdrop-blur-sm transition-colors hover:border-charcoal hover:bg-canvas/85"
               >
                 Contact Me
               </Link>
@@ -572,7 +624,7 @@ export function Hero({ frames }: { frames: string[] }) {
             {/* Portrait Tablet & Mobile Scroll Cue tucked cleanly below action pills */}
             <a
               href="#welcome"
-              className={`pointer-events-auto mt-5 inline-flex items-center gap-2.5 text-[0.66rem] uppercase tracking-[0.26em] text-cream/80 transition-opacity duration-300 hover:text-cream lg:hidden ${
+              className={`pointer-events-auto mt-5 inline-flex items-center gap-2.5 text-[0.66rem] uppercase tracking-[0.26em] text-charcoal/85 transition-opacity duration-300 hover:text-charcoal lg:hidden ${
                 stageIndex >= 3 ? "pointer-events-none opacity-0" : "opacity-100"
               }`}
             >
@@ -584,7 +636,7 @@ export function Hero({ frames }: { frames: string[] }) {
           {/* Desktop Bottom-Left Scroll Cue aligned with text */}
           <a
             href="#welcome"
-            className={`absolute bottom-7 left-[11%] z-[2] hidden items-center gap-2.5 text-[0.68rem] uppercase tracking-[0.28em] text-cream/80 transition-opacity duration-300 hover:text-cream lg:inline-flex ${
+            className={`absolute bottom-7 left-[11%] z-[2] hidden items-center gap-2.5 text-[0.68rem] uppercase tracking-[0.28em] text-charcoal/85 transition-opacity duration-300 hover:text-charcoal lg:inline-flex ${
               stageIndex >= 3 ? "pointer-events-none opacity-0" : "opacity-100"
             }`}
           >

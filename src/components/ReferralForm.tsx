@@ -57,7 +57,7 @@ export function ReferralForm() {
   return (
     <section
       id="referral-form"
-      className="scroll-mt-24 border-t border-taupe/40 bg-cream/45 py-16 md:py-24"
+      className="scroll-mt-24 border-t border-taupe/40 bg-blush/25 py-16 md:py-24"
     >
       <div className="mx-auto max-w-5xl px-5 md:px-8">
         <div className="rounded-3xl border border-taupe/55 bg-canvas p-6 shadow-[0_18px_50px_rgba(50,50,50,0.05)] sm:p-10">

@@ -78,7 +78,7 @@ export function About() {
       </section>
 
       {/* 2. About Me Section (with Seraphia's Portrait) */}
-      <section className="bg-cream/35 py-20 md:py-28">
+      <section className="bg-blush/25 py-20 md:py-28">
         <div className="mx-auto max-w-6xl px-5 md:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
             {/* Seraphia's Picture */}
@@ -174,7 +174,7 @@ export function About() {
       <WorkInPractice />
 
       {/* 4. Next-Step Feature Banner Card (Slate #3c4442 from brand palette) */}
-      <section className="border-t border-taupe/35 bg-canvas py-14 md:py-20">
+      <section className="border-t border-taupe/35 bg-taupe/25 py-14 md:py-20">
         <div className="mx-auto max-w-6xl px-5 md:px-8">
           <Reveal>
             <div className="relative overflow-hidden rounded-[1.5rem] bg-slate px-7 py-12 shadow-[0_24px_60px_rgba(50,50,50,0.12)] sm:px-12 sm:py-14 lg:px-16 lg:py-16">

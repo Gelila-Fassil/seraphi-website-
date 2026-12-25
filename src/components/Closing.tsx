@@ -149,7 +149,7 @@ export function Networks() {
       </section>
 
       {/* 2. Open Typographic Partner Directory */}
-      <section id="partners-roll" className="scroll-mt-24 border-b border-taupe/40 bg-cream/35 py-16 md:py-24">
+      <section id="partners-roll" className="scroll-mt-24 border-b border-taupe/40 bg-sage/35 py-16 md:py-24">
         <div className="mx-auto max-w-6xl px-5 md:px-8">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4 pb-8">
@@ -513,11 +513,11 @@ export function Collaborate() {
       </section>
 
       {/* 2. Light Editorial Assurance Strip */}
-      <section className="border-t border-taupe/40 bg-cream/45 py-16 text-charcoal md:py-20">
+      <section className="border-t border-taupe/40 bg-sage/35 py-16 text-charcoal md:py-20">
         <div className="mx-auto max-w-6xl px-5 md:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4 pb-8">
             <div>
-              <p className="text-[0.68rem] uppercase tracking-[0.28em] text-taupe">
+              <p className="text-[0.68rem] uppercase tracking-[0.28em] text-slate">
                 What to expect
               </p>
               <h2 className="mt-2 font-display text-3xl italic text-charcoal sm:text-4xl">
